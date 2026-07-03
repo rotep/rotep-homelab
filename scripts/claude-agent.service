@@ -1,0 +1,31 @@
+[Unit]
+Description=Claude Code Agentic Service
+Documentation=https://docs.anthropic.com/claude-code
+After=network.target tailscaled.service
+Wants=tailscaled.service
+
+[Service]
+Type=simple
+User=agent
+Group=agent
+WorkingDirectory=/home/agent/workspace
+
+# 環境変数（実際のキーは /etc/claude-agent.env に記述し、.gitignore で除外）
+EnvironmentFile=-/etc/claude-agent.env
+Environment="PATH=/usr/local/bin:/usr/bin:/bin"
+Environment="KUBECONFIG=/home/agent/.kube/config"
+
+# Claude Code 起動
+ExecStart=/usr/local/bin/claude --dangerously-skip-permissions
+
+# プロセス管理
+Restart=always
+RestartSec=10
+
+# ログ
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=claude-agent
+
+[Install]
+WantedBy=multi-user.target
